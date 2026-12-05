@@ -1,0 +1,27 @@
+{
+  "name": "loopcampus-studio",
+  "version": "1.0.0",
+  "description": "LoopCampus Digital Studio — student-run digital marketing and branding agency website with secure owner admin area",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "lint": "npx eslint server.js src/ 2>/dev/null || echo \"ESLint not installed; skipping lint.\"",
+    "test": "echo \"No automated test suite configured. See README for manual testing steps.\" && exit 0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "sql.js": "^1.10.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "express-session": "^1.18.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.13",
+    "uuid": "^9.0.1"
+  }
+}

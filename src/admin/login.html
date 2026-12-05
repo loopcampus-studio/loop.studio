@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — LoopCampus Digital Studio Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin-assets/css/admin.css" />
+</head>
+<body class="admin-page">
+
+  <main class="admin-login">
+    <div class="login-card">
+      <div class="login-brand">
+        <a href="/" class="login-logo">Loop<span class="logo-accent">Campus</span></a>
+        <p class="login-owner-note">Owner-only admin area · LoopCampus Digital Studio</p>
+      </div>
+
+      <div class="login-form-wrap">
+        <h1 class="login-heading">Sign in</h1>
+        <p class="login-sub">Only the studio owner can access this area.</p>
+
+        <div id="login-alert" class="form-alert error" style="display:none;"></div>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" name="username" required autocomplete="username" placeholder="loopcampus.online" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-login">Sign in</button>
+        </form>
+
+        <p class="login-help">
+          Password is set server-side via the <code>ADMIN_PASSWORD</code> environment variable.
+          If this is your first time, set <code>ADMIN_PASSWORD</code> in <code>.env</code> and restart the server.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Login form submission handler
+    (function () {
+      const form = document.getElementById('login-form');
+      const alertEl = document.getElementById('login-alert');
+      const btn = form.querySelector('button[type="submit"]');
+
+      if (!form) return;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        alertEl.style.display = 'none';
+        alertEl.textContent = '';
+
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        if (!username || !password) {
+          showAlert('Please enter both username and password.');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+
+        try {
+          const res = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            showAlert(data.error || 'Invalid username or password.');
+            btn.disabled = false;
+            btn.textContent = 'Sign in';
+            return;
+          }
+
+          if (data.success) {
+            window.location.href = data.redirect || '/admin';
+          } else {
+            showAlert(data.error || 'Login failed.');
+            btn.disabled = false;
+            btn.textContent = 'Sign in';
+          }
+        } catch (err) {
+          showAlert('Could not connect to the server. Please try again.');
+          btn.disabled = false;
+          btn.textContent = 'Sign in';
+        }
+      });
+
+      function showAlert(message) {
+        alertEl.textContent = message;
+        alertEl.style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>

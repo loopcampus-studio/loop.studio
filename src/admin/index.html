@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — LoopCampus Digital Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin-assets/css/admin.css" />
+</head>
+<body class="admin-page">
+
+  <!-- Unauthenticated overlay -->
+  <div id="auth-required" class="auth-overlay">
+    <div class="auth-card">
+      <h2>Administrator sign-in required</h2>
+      <p>Only the studio owner can access this area.</p>
+      <button class="btn btn-primary" onclick="location.href='/auth/login'">Sign in</button>
+    </div>
+  </div>
+
+  <!-- App shell (hidden until authenticated) -->
+  <div id="admin-app" class="admin-shell hidden">
+
+    <!-- Sidebar navigation -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="/" class="admin-logo" target="_blank" rel="noopener">Loop<span class="logo-accent">Campus</span></a>
+        <div class="admin-divider"></div>
+      </div>
+      <nav class="admin-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-section="overview" aria-current="true">
+          <span class="nav-icon">◆</span> Overview
+        </button>
+        <button class="nav-item" data-section="content">
+          <span class="nav-icon">⎋</span> Website content
+        </button>
+        <button class="nav-item" data-section="services">
+          <span class="nav-icon">═</span> Services
+        </button>
+        <button class="nav-item" data-section="portfolio">
+          <span class="nav-icon">▣</span> Portfolio
+        </button>
+        <button class="nav-item" data-section="people">
+          <span class="nav-icon">◐</span> People
+        </button>
+        <button class="nav-item" data-section="images">
+          <span class="nav-icon">▢</span> Images
+        </button>
+        <button class="nav-item" data-section="email">
+          <span class="nav-icon">✉</span> Email
+        </button>
+        <button class="nav-item" data-section="settings">
+          <span class="nav-icon">⚙</span> Settings
+        </button>
+      </nav>
+      <div class="admin-sidebar-footer">
+        <button class="nav-item nav-logout" id="admin-logout">
+          <span class="nav-icon">⎋</span> Sign out
+        </button>
+        <div class="admin-status-badge" id="admin-status-badge">
+          <span class="badge-dot"></span>
+          <span>Owner session active</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content area -->
+    <section class="admin-main">
+      <header class="admin-header-bar">
+        <h1 class="admin-page-title" id="admin-page-title">Overview</h1>
+        <div class="admin-header-actions">
+          <a href="/" class="btn btn-text" target="_blank" rel="noopener">View public site</a>
+        </div>
+      </header>
+
+      <div class="admin-content" id="admin-content">
+        <!-- Sections injected by JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast / notification -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Confirmation dialog -->
+  <div id="confirm-dialog" class="confirm-dialog hidden">
+    <div class="confirm-card">
+      <h3 id="confirm-title">Confirm action</h3>
+      <p id="confirm-message">Are you sure?</p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="btn btn-text">Cancel</button>
+        <button id="confirm-ok" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin-assets/js/admin.js"></script>
+</body>
+</html>
