@@ -203,4 +203,3 @@ Before deploying, verify:
 - Sample content is labeled "Sample" until replaced by the owner.
 - Do not deploy, change DNS, or create paid services without explicit owner permission.
 - If the admin area cannot be securely protected with your chosen hosting, ensure `NODE_ENV=production` (secure cookies) and a persistent disk are configured first.
-# loop-studio
