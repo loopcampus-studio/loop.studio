@@ -6,11 +6,20 @@ const router = express.Router();
 const db = require("../db");
 const crypto = require("crypto");
 
+// ── Body parsing for JSON requests ──
+router.use(express.json({ limit: "1mb" }));
+router.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
 // ── CSRF protection ───────────────────────────────────────
 // Issues a per-session token on login; state-changing admin requests must
-// echo it back via the X-CSRF-Token header.
+// echo it back via the X-CSRF-Token header. Safe methods (GET, HEAD, OPTIONS)
+// are exempt since CSRF only applies to state-changing operations.
 function requireCsrf(req, res, next) {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
+    return next();
+  }
   const token = req.headers["x-csrf-token"];
+  console.log("[CSRF DEBUG] method:", req.method, "header:", token ? token.slice(0, 12) + "..." : "MISSING", "session:", req.session.csrfToken ? req.session.csrfToken.slice(0, 12) + "..." : "MISSING");
   if (!token || token !== req.session.csrfToken) {
     return res.status(403).json({ error: "CSRF token missing or invalid." });
   }

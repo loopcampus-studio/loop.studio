@@ -6,6 +6,10 @@ const rateLimit = require("express-rate-limit");
 const router = express.Router();
 const db = require("../db");
 
+// ── Body parsing for JSON requests ──
+router.use(express.json({ limit: "1mb" }));
+router.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
 // ── Contact form rate limiting ────────────────────────────
 // 6 submissions per hour per IP to prevent abuse.
 const contactLimiter = rateLimit({

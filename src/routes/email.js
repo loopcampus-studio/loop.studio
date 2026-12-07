@@ -8,6 +8,10 @@ const nodemailer = require("nodemailer");
 const { requireAuth, requireCsrf } = require("./auth");
 const db = require("../db");
 
+// ── Body parsing for JSON requests ──
+router.use(express.json({ limit: "1mb" }));
+router.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
 // Every email route is admin-only
 router.use(requireAuth);
 router.use(requireCsrf);

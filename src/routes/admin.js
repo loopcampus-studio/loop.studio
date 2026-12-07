@@ -7,6 +7,10 @@ const db = require("../db");
 const { requireAuth, requireCsrf } = require("./auth");
 const { v4: uuidv4 } = require("uuid");
 
+// ── Body parsing for JSON requests ──
+router.use(express.json({ limit: "1mb" }));
+router.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
 // ── Guard: every route in this router is admin-only ───────
 router.use(requireAuth);
 router.use(requireCsrf);

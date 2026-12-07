@@ -37,9 +37,9 @@ if (missing.length > 0) {
 // ── Trust proxy (for rate limiting behind Render/Railway) ──
 app.set("trust proxy", 1);
 
-// ── Body parsing ──────────────────────────────────────────
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+// ── Body parsing (per-route to avoid multipart conflicts) ──
+// express.json() and express.urlencoded() are applied inside each router
+// that needs them, NOT globally, to avoid interfering with multer uploads.
 
 // ── Sessions (server-side, signed cookies, in-memory store) ────
 app.use(
@@ -81,9 +81,6 @@ app.get("/health", (req, res) => {
 // ── CSRF token for pages ──
 app.use(csrfToken);
 
-// ── Public API (no auth required) ─────────────────────────
-app.use("/api", publicRoutes);
-
 // ── Auth (login / logout) ─────────────────────────────────
 app.use("/auth", authRoutes);
 
@@ -94,10 +91,15 @@ app.get("/admin", (req, res) => {
 app.use("/admin/api", adminRoutes);
 
 // ── Uploads (protected — owner only) ──────────────────────
+// Must come before app.use("/api", publicRoutes) so multipart
+// bodies aren't consumed by express.json() in the public API router.
 app.use("/api/upload", uploadRoutes);
 
 // ── Email (protected — owner only) ────────────────────────
 app.use("/api/email", emailRoutes);
+
+// ── Public API (no auth required) ─────────────────────────
+app.use("/api", publicRoutes);
 
 // ── Fallback: serve public index.html for unknown GET routes ──
 app.get("*", (req, res, next) => {

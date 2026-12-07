@@ -1,5 +1,6 @@
 // LoopCampus Digital Studio — public frontend logic
-// Loads content from the API and renders the site. Handles contact form submission.
+// Loads content from the API, renders the site, handles contact form submission,
+// and adds scroll-reveal animations for a premium feel.
 
 (function () {
   const API = "/api";
@@ -30,6 +31,7 @@
     contactAlert: document.getElementById("contact-form-alert"),
     navToggle: document.querySelector(".nav-toggle"),
     primaryNav: document.getElementById("primary-nav"),
+    header: document.querySelector(".site-header"),
   };
 
   // ── Helpers ─────────────────────────────────────────────
@@ -100,7 +102,6 @@
       if (url) {
         link.href = url;
       } else {
-        // No URL configured — disable and show as placeholder
         link.href = "#";
         link.style.opacity = "0.4";
         link.style.pointerEvents = "none";
@@ -124,7 +125,7 @@
   function renderServices(services) {
     if (!els.servicesList) return;
     els.servicesList.innerHTML = services.map((s) => `
-      <article class="service-card">
+      <article class="service-card reveal">
         <h3>${escapeHtml(s.title)}</h3>
         <p>${escapeHtml(s.description)}</p>
         ${s.button_text ? `<a href="${escapeHtml(s.button_link || "#")}" class="service-link">${escapeHtml(s.button_text)} <span>→</span></a>` : ""}
@@ -147,7 +148,7 @@
   function renderPortfolio(items) {
     if (!els.portfolioList) return;
     els.portfolioList.innerHTML = items.map((p) => `
-      <article class="portfolio-card${p.is_sample ? " portfolio-sample" : ""}">
+      <article class="portfolio-card reveal">
         ${p.is_sample ? `<span class="portfolio-sample-badge">SAMPLE</span>` : ""}
         ${p.image_url ? imageWithFallback(p.image_url, p.image_alt) : `<div class="portfolio-image-placeholder" aria-hidden="true"></div>`}
         <div class="portfolio-meta">
@@ -174,7 +175,7 @@
   function renderPeople(people) {
     if (!els.peopleList) return;
     els.peopleList.innerHTML = people.map((p) => `
-      <div class="person-card">
+      <div class="person-card reveal">
         ${p.image_url
           ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.image_alt || p.name)}" class="person-image" />`
           : `<div class="person-image" aria-hidden="true"></div>`}
@@ -221,14 +222,13 @@
           throw new Error(result.error || "Submission failed.");
         }
 
-        // Success
         alert.className = "form-alert success";
         alert.textContent = result.message || "Thanks — your message has been sent.";
         alert.style.display = "block";
 
         els.contactForm.reset();
         btn.style.display = "none";
-        resetBtn.style.display = "inline-block";
+        resetBtn.style.display = "inline-flex";
         btn.disabled = false;
       } catch (err) {
         alert.className = "form-alert error";
@@ -256,7 +256,6 @@
       els.primaryNav.classList.toggle("open");
     });
 
-    // Close nav when clicking a link
     els.primaryNav.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", () => {
         els.navToggle.setAttribute("aria-expanded", "false");
@@ -266,26 +265,46 @@
   }
 
   // ── Header scroll effect ────────────────────────────────
-  const header = document.querySelector(".site-header");
-  let ticking = false;
-  window.addEventListener("scroll", () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        if (window.scrollY > 20) {
-          header.style.boxShadow = "0 4px 20px -6px rgba(22,12,26,0.08)";
-        } else {
-          header.style.boxShadow = "none";
-        }
-        ticking = false;
-      });
-      ticking = true;
-    }
-  });
+  if (els.header) {
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          if (window.scrollY > 20) {
+            els.header.classList.add("scrolled");
+          } else {
+            els.header.classList.remove("scrolled");
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+
+  // ── Scroll reveal animations ────────────────────────────
+  function revealOnScroll() {
+    const reveals = document.querySelectorAll(".reveal");
+    const windowHeight = window.innerHeight;
+    const revealPoint = 100;
+
+    reveals.forEach((el) => {
+      const top = el.getBoundingClientRect().top;
+      if (top < windowHeight - revealPoint) {
+        el.classList.add("active");
+      }
+    });
+  }
+
+  window.addEventListener("scroll", revealOnScroll);
 
   // ── Initialize ──────────────────────────────────────────
   loadSettings();
   loadServices();
   loadPortfolio();
   loadPeople();
+
+  // Trigger initial reveal check
+  setTimeout(revealOnScroll, 100);
 
 })();
