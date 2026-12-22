@@ -77,7 +77,7 @@ router.get("/people", (req, res) => {
 // POST /api/contact — contact form submission
 router.post("/contact", contactLimiter, (req, res) => {
   try {
-    const { name, email, subject, message } = req.body || {};
+    const { name, email, subject, message, service_of_interest } = req.body || {};
 
     // Validate required fields
     const errors = {};
@@ -104,6 +104,7 @@ router.post("/contact", contactLimiter, (req, res) => {
       email: sanitizeText(email).slice(0, 200),
       subject: sanitizeText(subject).slice(0, 200),
       message: sanitizeText(message).slice(0, 5000),
+      service_of_interest: service_of_interest ? sanitizeText(service_of_interest).slice(0, 100) : null,
     };
 
     // Store submission for audit (not used for marketing)
@@ -135,7 +136,13 @@ router.post("/contact", contactLimiter, (req, res) => {
       console.error("[Email] Error preparing emails:", e.message);
     }
 
-    res.json({ success: true, message: "Your message has been sent." });
+    const emailConfigured = require("./email").isConfigured();
+    res.json({
+      success: true,
+      message: emailConfigured
+        ? "Your message has been sent."
+        : "Your message has been received. Email notifications are not configured — we'll still get back to you.",
+    });
   } catch (err) {
     console.error("Contact error:", err);
     res.status(500).json({ error: "Could not send your message. Please try again." });

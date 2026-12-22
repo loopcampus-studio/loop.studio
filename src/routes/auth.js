@@ -19,7 +19,6 @@ function requireCsrf(req, res, next) {
     return next();
   }
   const token = req.headers["x-csrf-token"];
-  console.log("[CSRF DEBUG] method:", req.method, "header:", token ? token.slice(0, 12) + "..." : "MISSING", "session:", req.session.csrfToken ? req.session.csrfToken.slice(0, 12) + "..." : "MISSING");
   if (!token || token !== req.session.csrfToken) {
     return res.status(403).json({ error: "CSRF token missing or invalid." });
   }

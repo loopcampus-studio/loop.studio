@@ -14,6 +14,7 @@ router.use(express.urlencoded({ extended: true, limit: "1mb" }));
 // ── Guard: every route in this router is admin-only ───────
 router.use(requireAuth);
 router.use(requireCsrf);
+router.use(requireCsrf);
 
 // ── Track "last saved" timestamp whenever content changes ──
 function touchLastSaved() {

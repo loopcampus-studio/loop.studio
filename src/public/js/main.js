@@ -207,6 +207,7 @@
         email: formData.get("email"),
         subject: formData.get("subject"),
         message: formData.get("message"),
+        service_of_interest: formData.get("service_of_interest") || null,
       };
 
       try {

@@ -3,7 +3,7 @@ const express = require("express");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const { requireAuth } = require("./auth");
+const { requireAuth, requireCsrf } = require("./auth");
 
 const router = express.Router();
 
@@ -25,6 +25,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.use(requireAuth);
+router.use(requireCsrf);
 
 // POST /api/upload — upload a single image
 router.post("/", upload.single("image"), (req, res) => {

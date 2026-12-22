@@ -122,17 +122,21 @@ async function sendContactNotification(submission, to) {
   const configured = isConfigured();
   if (!configured) throw new Error(transporterError || "Email not configured.");
 
-  const { name, email, subject, message } = submission;
+  const { name, email, subject, message, service_of_interest } = submission;
+  const serviceLine = service_of_interest
+    ? `\nService of interest: ${service_of_interest}`
+    : "";
   await transporter.sendMail({
     from: process.env.EMAIL_FROM || 'LoopCampus Digital Studio <noreply@loopcampus.online>',
     to,
     subject: `[LoopCampus] New contact: ${subject}`,
-    text: `New contact form submission from your website.\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`,
+    text: `New contact form submission from your website.\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}${serviceLine}\n\nMessage:\n${message}`,
     html: `
       <h2>New contact form submission</h2>
       <p><strong>Name:</strong> ${name}</p>
       <p><strong>Email:</strong> ${email}</p>
       <p><strong>Subject:</strong> ${subject}</p>
+      ${service_of_interest ? `<p><strong>Service of interest:</strong> ${service_of_interest}</p>` : ""}
       <p><strong>Message:</strong><br>${message.replace(/\n/g, "<br>")}</p>
     `,
   });

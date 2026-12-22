@@ -158,8 +158,16 @@ async function init() {
       email TEXT,
       subject TEXT,
       message TEXT,
+      service_of_interest TEXT,
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     )`);
+
+    // Migration: add service_of_interest column to existing databases
+    try {
+      run(`ALTER TABLE contact_submissions ADD COLUMN service_of_interest TEXT`);
+    } catch (e) {
+      // Column likely already exists — ignore
+    }
 
     // ── Seed default settings if empty ──────────────────────
     const existing = get("SELECT 1 FROM settings LIMIT 1");
@@ -364,9 +372,9 @@ function verifyAdminPassword(plain, hash) {
 // ── Contact submissions ───────────────────────────────────
 function createContactSubmission(data) {
   const id = uuidv4();
-  run(`INSERT INTO contact_submissions (id, name, email, subject, message, created_at)
-     VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-    [id, data.name, data.email, data.subject, data.message]);
+  run(`INSERT INTO contact_submissions (id, name, email, subject, message, service_of_interest, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+    [id, data.name, data.email, data.subject, data.message, data.service_of_interest || null]);
   save();
   return id;
 }

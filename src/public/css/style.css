@@ -571,7 +571,8 @@ img { display: block; max-width: 100%; height: auto; }
 .contact-section .field label { color: rgba(255,255,255,0.9); }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   padding: 0.85rem 1rem;
   border: 1px solid var(--border);
@@ -584,14 +585,16 @@ img { display: block; max-width: 100%; height: auto; }
 }
 
 .contact-section .field input,
-.contact-section .field textarea {
+.contact-section .field textarea,
+.contact-section .field select {
   background: rgba(255,255,255,0.05);
   border-color: rgba(255,255,255,0.15);
   color: #fff;
 }
 
 .contact-section .field input::placeholder,
-.contact-section .field textarea::placeholder {
+.contact-section .field textarea::placeholder,
+.contact-section .field select::placeholder {
   color: rgba(255,255,255,0.45);
 }
 
